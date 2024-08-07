@@ -147,7 +147,7 @@ inception migration-learning model
 ### Comparison with the State‑of‑the‑Art
 use of TL based on pretrained models with higher number of layers which have shown to perform efciently with less amount of data -> impressive performance
 
-## Conclustion
+## Conclusion
 computer-aided detection approach can be used as an alternative or a confirmatory approach against RT-PCR 
 method which has shown to be less sensitive, time consuming, and laborious.
 그러나 여전히 데이터가 적다는 것이 문제
