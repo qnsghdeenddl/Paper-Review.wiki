@@ -76,12 +76,82 @@ ex) 첫 번째 컨볼루션 층(Conv 1)
 ![image](https://github.com/user-attachments/assets/baf71859-4a6b-4282-a3bd-d8758b1e6cab)
 중요한 특징만 추출하여 down-sampling 혹은 이미지 사이즈를 줄이는 목적으로 사용
 
-### Challenges
+## Challenges
 감염 부위에서 표본을 채취하여 완전히 장비가 갖추어여 있는 실험실로 옮겨 RT-PCR 시퀀싱 방법을 사용하여 진단하는 것이 현재의 표준 방법!
-하지만 비용이 많이 들고 잘못된 결과를 내는 경우가 종종 있음. 또한 장비가 제대로 갖추어져 있지 않은 개발도상국에서 질병이 창궐
+하지만 비용이 많이 들고 잘못된 결과를 내는 경우가 종종 있음. 또한 장비가 제대로 갖추어져 있지 않은 개발도상국에서 질병이 창궐하는 경우가 많기 때문에 효율적이지 못한 방법
 
 따라서 빠르고, 저렴하고 간단한 대안이 필요하고 DL이 그 대안이 될 수 있음
 
 기존의 연구는 대부분 이진 분류 (COVID-19 vs normal)에 국한되어 있고, 최신 논문조차 three-way만을 다루고 있음
 
 이 논문에서는 four-way classification을 시도하고자함
+(i.e., COVID-19 vs. bacterial pneumonia vs. non-COVID-19 viral pneumonia vs. normal)
+
+## Contribution
+사전학습(전이학습)된 AlexNet 모델을 활용하여 CXR image 기반 COVID-19 pneumonia nonCOVID-19 viral pneumonia, bacterial pneumonia and normal/healthy patients 분류 시도
+
+accuracy, sensitivity and specifcity를 기준으로 성능을 평가
+
+## Related Work
+흉부 X-ray나 CT scan은 known “Ground-glass opacity” 라고 불리우는 white hazy patch의 유무로 폐렴 환자와 정상인을 구분함(정상인은 갖고 있지 않음)
+
+그러나 전문 인력의 부족과 수 천장의 이미지를 해석해야한다는 번거로움이라는 문제점들이 여전히 남아있는데, AI 기반 모델이 이러한 문제점을 해결해 줄 수 있음
+
+### Classifcation of Multiclass Pneumonia Using AI‑Driven Models
+#### The approach of TL and DL
+> Chowdhury et al.
+흉부 X-ray 이미지를 증강을 한 것과 하지 않을 것을 구분하여 학습시켜 높은 성능을 보임
+> Mahmud et al.
+COVID-19와 다른 유형의 폐렴을 분류하기 위해 *multi-dilation CNN을 사용
+
+feature extraction, optimization, stacking algorithms, and gradient-based discriminative localization를 위해 다양한 dilaion rate 을 기반으로 수정된 deep CNN인 COVXNet을 개발
+
+*multi-dilation CNN에 대한 추가적인 공부 필요!
+
+> Li et al
+지역사회성 폐렴(CAP)과 COVID-19의 차이점을 보이기 위해 CT scan으로 학습된 COVNet으로 불리는 3차원 DL framework가 제시되었고 X-ray 이미지로 구성된 데이터셋으로 전이학습을 시켜 높은 성능을 보인 바 있다.
+
+![image](https://github.com/user-attachments/assets/cce14c48-ddf1-4881-8abb-894e5cbdc6f4)
+
+## Classifcation of COVID‑19 and Normal X‑ray Images Using AI‑Driven Models
+> Abbas et al
+utilized a CNN model know as Decompose, Transfer, and Compose (DeTraC) for the classification of COVID-19 using chest X-ray images. 
+> Narin et  al
+-  classification of COVID-19 and normal CXR images obtained from public domain
+Inception V3 and Inception-ResNetV2
+>  Wang et al.
+inception migration-learning model
+
+## Methodology
+
+> objects of classification by pretrained AlexNet model(with CXR images)
+(i) COVID-19 and normal (healthy) CXR scans (two-way)
+(ii) bacterial and normal CXR scans (two-way)
+(iii) viral pneumonia and normal CXR scan (two-way)
+(iv) COVID-19 and bacterial CXR scans (two-way)
+(v) COVID-19, bacterial pneumonia, and normal CXR scans (three-way)
+(vi) COVID-19, bacterial pneumonia, viral pneumonia, and normal CXR scans. (four-way)
+-> 방대한 양의 데이터를 요하는 DL model에 비해 적은 양의 데이터로도 효과적인 성능을 보임
+
+## Evaluation and Confusion Matrix
+> Three parameters for evaluating the performance of the models
+- Accuracy(ratio of correctly classified)
+- Sensitivity(True positive rate)
+- Specificity(False positive rate)
+![image](https://github.com/user-attachments/assets/7635ca33-a14d-41e2-b016-2b20498ab141)
+
+### Performance evaluation
+
+![image](https://github.com/user-attachments/assets/24280655-a81f-47d7-a719-93eb594e54bc)
+
+### Comparison with the State‑of‑the‑Art
+use of TL based on pretrained models with higher number of layers which have shown to perform efciently with less amount of data -> impressive performance
+
+## Conclustion
+computer-aided detection approach can be used as an alternative or a confirmatory approach against RT-PCR 
+method which has shown to be less sensitive, time consuming, and laborious.
+그러나 여전히 데이터가 적다는 것이 문제
+
+향후에 GoogleNet이나 ResNet과 같은 더 deep한 모델을 학습시킨 후 cross-validation을 한다면 더 나은 성능을 가질 것으로 예상
+
++ DL과 ML(SVM 등)을 앙상블한다면 더 좋은 성능을 낼 것임
