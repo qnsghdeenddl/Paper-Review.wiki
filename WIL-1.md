@@ -100,8 +100,10 @@ accuracy, sensitivity and specifcity를 기준으로 성능을 평가
 ### Classifcation of Multiclass Pneumonia Using AI‑Driven Models
 #### The approach of TL and DL
 > Chowdhury et al.
+
 흉부 X-ray 이미지를 증강을 한 것과 하지 않을 것을 구분하여 학습시켜 높은 성능을 보임
 > Mahmud et al.
+
 COVID-19와 다른 유형의 폐렴을 분류하기 위해 *multi-dilation CNN을 사용
 
 feature extraction, optimization, stacking algorithms, and gradient-based discriminative localization를 위해 다양한 dilaion rate 을 기반으로 수정된 deep CNN인 COVXNet을 개발
@@ -109,17 +111,21 @@ feature extraction, optimization, stacking algorithms, and gradient-based discri
 *multi-dilation CNN에 대한 추가적인 공부 필요!
 
 > Li et al
+
 지역사회성 폐렴(CAP)과 COVID-19의 차이점을 보이기 위해 CT scan으로 학습된 COVNet으로 불리는 3차원 DL framework가 제시되었고 X-ray 이미지로 구성된 데이터셋으로 전이학습을 시켜 높은 성능을 보인 바 있다.
 
 ![image](https://github.com/user-attachments/assets/cce14c48-ddf1-4881-8abb-894e5cbdc6f4)
 
 ## Classifcation of COVID‑19 and Normal X‑ray Images Using AI‑Driven Models
 > Abbas et al
+
 utilized a CNN model know as Decompose, Transfer, and Compose (DeTraC) for the classification of COVID-19 using chest X-ray images. 
 > Narin et  al
+
 -  classification of COVID-19 and normal CXR images obtained from public domain
 Inception V3 and Inception-ResNetV2
 >  Wang et al.
+
 inception migration-learning model
 
 ## Methodology
