@@ -4,14 +4,17 @@ multiple sclerosis types using clinical brain magnetic resonance imaging
 ## Abstract
 - CNN의 일반화된 해석을 위해 논문에서 제시하고 있는 3가지 방법론: : class activation mapping (CAM), gradient (Grad)-CAM, and Grad-CAM++
 - CNN 모델이 히트맵 생성에 미치는 영향을 조사하기 위해 6가지 CNN 모델이 *3가지 클래스를 얼마나 잘 분류하는 지 비교
+
 (3가지 클래스 - relapsing-remitting multiple sclerosis (RRMS), secondary progressive MS(SPMS), and control(통제군))
 
 ### result
 Grad-CAM : best heatmap localizing ability
+
 CNNs with a global average pooling layer and pretrained weights - best classification performance
 
 ### conclusion
 Grad-CAM outperforms CAM and Grad-CAM++ 
+
 Grad-CAM + CNN models -> may be an effective strategy in identifying the most crucial brain areas underlying disease development in MS. 
 
 ## Introduction
@@ -115,9 +118,12 @@ a global average pooling (GAP) layer vs. fully connected (FC) layers used prior 
 
 * GAP vs. FC?
 파라미터 수: FC 레이어는 많은 파라미터를 학습해야 하는 반면, GAP 레이어는 파라미터가 없음
+
 공간적 정보 처리: FC 레이어는 모든 공간적 정보를 단일 벡터로 변환하여 처리하는 반면, GAP 레이어는 각 피처 맵의 평균을 계산하여 공간적 정보를 완전히 무시합니다.
+
 과적합 위험: FC 레이어는 파라미터가 많아 과적합 위험이 높을 수 있지만, GAP 레이어는 파라미터가 없기 때문에 과적합 위험이 낮음
-계산 효율성: GAP 레이어는 계산이 매우 효율적이고 메모리 요구량이 적지만, FC 레이어는 더 많은 계산 능력을 요구합니다.
+
+계산 효율성: GAP 레이어는 계산이 매우 효율적이고 메모리 요구량이 적지만, FC 레이어는 더 많은 계산 능력을 요구
 
 ![image](https://github.com/user-attachments/assets/4ee2f90a-82a4-4b20-8ca9-5b6c1c17c3a8)
 
