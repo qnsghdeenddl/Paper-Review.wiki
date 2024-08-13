@@ -90,3 +90,115 @@ CNN의 임의의 계층을 아키텍처 수정 없이 해석할 수 있어 flexi
 - co-registraition
 - image non-uniformity correction
 - signal intensity normalization [0,1]
+* 컴퓨팅의 효율성을 위해 뇌 조직이 눈에 보이지 않는 스캔 이미지의 최상층과 최하층은 제외함
+
+### CNN classification
+위 연구는 ImageNet 데이터셋으로 사전학습시킨 CNN을 사용한 전이학습을 활용
+
+- 전이학습의 이점
+적은 샘플로도 모델의 성능을 향상시킬 수 있음
+
+> 실험에 사용된 6개의 분류 모델
+
+- ResNet50
+- VGG16
+- VGG19
+- variants of the VGG family
+
+> 위 모델들을 구분하는 두 가지 기준
+
+- type of initialization
+ImageNet weights vs. random weights
+
+-  type of architecture customization
+a global average pooling (GAP) layer vs. fully connected (FC) layers used prior to output
+
+* GAP vs. FC?
+파라미터 수: FC 레이어는 많은 파라미터를 학습해야 하는 반면, GAP 레이어는 파라미터가 없음
+공간적 정보 처리: FC 레이어는 모든 공간적 정보를 단일 벡터로 변환하여 처리하는 반면, GAP 레이어는 각 피처 맵의 평균을 계산하여 공간적 정보를 완전히 무시합니다.
+과적합 위험: FC 레이어는 파라미터가 많아 과적합 위험이 높을 수 있지만, GAP 레이어는 파라미터가 없기 때문에 과적합 위험이 낮음
+계산 효율성: GAP 레이어는 계산이 매우 효율적이고 메모리 요구량이 적지만, FC 레이어는 더 많은 계산 능력을 요구합니다.
+
+![image](https://github.com/user-attachments/assets/4ee2f90a-82a4-4b20-8ca9-5b6c1c17c3a8)
+
+MRI 시퀀스(T1,T2,FLAIR)에서 얻은 데이터를 CNN 모델의 개별 채널 입력으로 통합하였으며, 이는 RGB 이미지를 처리하는 과정과 유사 
+(input) T1,T2,FLAIR -> (output) RRMS,SPMS,control 
+
+callback을 구현하여 최적의 모델을 선택, 저장한 뒤 early stopping과 같은 selection criteria에 도달하면 full epoch을 채우지 않고 다음 반복으로 넘어감
+
+연구의 효율성을 위해 축 방향 이미지만 사용
+
+### Heatmap generation
+
+> CAM
+
+CNN의 마지막 convoluntional layer에서 생성된 개별 feature map의 공간적 평균값을 제공하는 GAP layer를 필요로 함
+GAP-CNN에서는 GAP 값의 가중합이 최종 output class를 결정함
+
+![image](https://github.com/user-attachments/assets/8b21ef7f-54a3-4396-a90e-36909ff5bb33)
+
+![image](https://github.com/user-attachments/assets/9f8bd3ca-0a22-4057-bab5-98f779dd3cdf)
+
+클래스 c에 대해 학습된 가중치로, 필터 k의 feature map이 해당 클래스에 얼마나 중요한지를 나타냄
+
+![image](https://github.com/user-attachments/assets/f02de3cb-3c19-4bfb-8c7f-569e1ef08547)
+
+필터 k에 의해 생성된 feature map
+
+![image](https://github.com/user-attachments/assets/3826d59b-e31b-4d49-aa1b-3685daa3772b)
+
+> Grad-CAM
+
+![image](https://github.com/user-attachments/assets/2ae13fbf-e324-416d-9ec0-3fa192f2b00b)
+
+![image](https://github.com/user-attachments/assets/87031651-9bc0-4f71-aeea-06712c406144)
+
+denotes the total number of elements in a feature map
+
+![image](https://github.com/user-attachments/assets/1d441ca8-c23f-4973-911f-dfb2cec4d28a)
+
+임의로 선택된 layer에서 feature map에 대한 classification score에 대한 분류 점수
+
+그래디언트 값이 크다면, 이는 그 피처 맵의 해당 요소가 해당 클래스의 점수를 크게 증가시키는 데 기여했다는 것을 의미
+
+#### used formula for heatmap generation
+
+![image](https://github.com/user-attachments/assets/82de6868-6897-426d-9d31-26cbdb5f09b9)
+
+> Grad-CAM++
+
+![image](https://github.com/user-attachments/assets/16b6fcc7-3243-4030-9f80-21336ade5206)
+
+![image](https://github.com/user-attachments/assets/3230db73-3c56-45c6-865b-88948dfd6de8)
+
+classification score derived by applying an exponential function on ![image](https://github.com/user-attachments/assets/1d441ca8-c23f-4973-911f-dfb2cec4d28a)
+
+- 더 높은 차수의 그래디언트를 이용하기 때문에 Grad-CAM과 비교하여 일반화(generalization)가 더 용이
+
+Grad-CAM++의 heatmap은 아래와 같음
+
+![image](https://github.com/user-attachments/assets/1646a023-be11-49a0-ad4e-db1cbf7bcba7)
+
+### Outcome evaluation and statistics
+
+- CNN models used for image classification
+
+validation set으로 모델의 일반화 능력을 평가
+cateogorical cross-entropy가 가장 낮은 모델을 최적의 모델로 선정
+
+선정된 최적의 모델을 test data를 이용해 성능을 평가
+이 때 accuracy와 혼동행렬을 사용
+
+- heatmaps generated to interpret the CNNs
+
+1. 모든 피험자 그룹에 대해 중요한 뇌 영역을 강조하는 CAM 방법의 능력을 질적으로 평가한 후, 환자 그룹에 대해 정량적으로 평가
+2. 정규화된 전체 뇌 히트맵의 95번째 백분위수 임계값 계산
+3. 임계값의 통계적 분석을 수행하기 위해 독립적인(Student’s) t-test 수행
+4. 임계값이 적용된 히트맵을 사용하여 voxel-wise statistics를 수행
+> voxel-wise statistics
+일표본 t-test를 통해 그룹 내 개인들 간 공통적으로 강조된 뇌 영역을 탐지
+이표본 t-test를 통해 RRMS와 SPMS 사이에서 강조된 뇌 영역의 차이를 탐지
+
+5. p < 0.05를 유의수준으로 설정한 후, adjsuted p-value을 사용하여 Bonferroni 보정을 통해 다중 비교를 수행
+6. 상위 순위의 CNN 모델을 슬라이스 기반으로 분류 후, 히트맵의 타당성을 추가로 평가하기 위해 예시 RRMS 및 SPMS 피험자에서 잘못된 예측을 가진 MRI 슬라이스를 식별
+
