@@ -54,4 +54,39 @@ CNN의 임의의 계층을 아키텍처 수정 없이 해석할 수 있어 flexi
 ## Materials and methods 
 
 ### Dataset
-conventional MRI scans acquired initially for a clinical study aimed at developing quantitative measures of neuroprotection and repair in MS
+- conventional MRI scans acquired initially for a clinical study aimed at developing quantitative measures of neuroprotection and repair in MS
+
+- 19 MS patients (10 RRMS, 9 SPMS), and 19 age- and sex-matched controls
+(all being righthanded females.)
+
+> compared to SPMs participants RRMS participants had...
+- a lower disability score 
+- shorter disease duration 
+- a younger onset age
+
+#### 3 anatomical sequences typically used in clinical MS imaging (세 가지 MRI 촬영 기법)
+> T1 weighted
+
+(chat GPT 참고)
+- 뇌의 구조를 잘 볼 수 있게 해줌. 
+- 뇌의 회색질과 백질을 구분하는 데 유용
+
+> T2 weighted
+
+(chat GPT 참고)
+- 뇌의 수분 함량을 강조하여 병변을 쉽게 확인할 수 있게 해줌 
+- MS와 같은 질병에서 병변을 더 잘 볼 수 있음
+
+> FLAIR MRI
+ 
+(chat GPT 참고) 
+- T2 강조 영상의 변형
+- 뇌척수액의 신호를 억제하여 MS와 같은 질환에서 뇌의 병변을 더 명확하게 볼 수 있음
+
+
+#### 4 main pre-processing steps
+
+- brian extraction
+- co-registraition
+- image non-uniformity correction
+- signal intensity normalization [0,1]
