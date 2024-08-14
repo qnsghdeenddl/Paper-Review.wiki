@@ -45,14 +45,14 @@ deconvolution. layer-wise relevance propagation, saliency map construction 등�
 기본 형태에서 CAM은 CNN에 pooling layer를 추가해야 하며, 특정 계층에 대한 해석으로만 제한됨
 
 - Grad-Cam과 Grad_CAM++
-CNN의 임의의 계층을 아키텍처 수정 없이 해석할 수 있어 flexibility가 증가함. Grad-CAM++는 히트맵 생성 시 고차 그래디언트 계산을 용이하게 하여 Grad-CAM보다 훨씬 더 큰 generalizability가 잇음
+CNN의 임의의 계층을 아키텍처 수정 없이 해석할 수 있어 flexibility가 증가함. Grad-CAM++는 히트맵 생성 시 고차 그래디언트 계산을 용이하게 하여 Grad-CAM보다 훨씬 더 큰 generalizability가 있음
 (generalizability의 의미?)
 
 > 본 연구의 목적
 
 다발성 경화증(MS) 환자의 임상 뇌 MRI를 바탕으로 CNN을 이용한 딥러닝을 이해하는 데 있어 세 가지 CAM 기술의 유용성을 조사하고 비교
 
-6개의 CNN 모델을 평가하여 CNN 아키텍처가 열지도 결과에 미치는 영향을 분석하고, 환자 그룹 간 열지도 패턴의 차이를 탐구하여 CNN과 CAM 조합의 최적 선택을 기반으로 한 연구 결과의 병리학적 관련성을 이해하고, 새로운 열지도 시각화 및 정량화 접근법을 제시
+6개의 CNN 모델을 평가하여 CNN 아키텍처가 열지도 결과에 미치는 영향을 분석하고, 환자 그룹 간 열지도 패턴의 차이를 탐구하여 CNN과 CAM 조합의 최적 선택을 기반으로 한 연구 결과의 병리학적 관련성을 이해하고, 새로운 히트맵 시각화 및 정량화 접근법을 제시
 
 ## 2. Materials and methods 
 
