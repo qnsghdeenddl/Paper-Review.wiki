@@ -1,7 +1,7 @@
 # Grad-CAM helps interpret the deep learning models trained to classify
 multiple sclerosis types using clinical brain magnetic resonance imaging 
 
-## Abstract
+## 0. Abstract
 - CNN의 일반화된 해석을 위해 논문에서 제시하고 있는 3가지 방법론: : class activation mapping (CAM), gradient (Grad)-CAM, and Grad-CAM++
 - CNN 모델이 히트맵 생성에 미치는 영향을 조사하기 위해 6가지 CNN 모델이 *3가지 클래스를 얼마나 잘 분류하는 지 비교
 
@@ -54,9 +54,9 @@ CNN의 임의의 계층을 아키텍처 수정 없이 해석할 수 있어 flexi
 
 6개의 CNN 모델을 평가하여 CNN 아키텍처가 열지도 결과에 미치는 영향을 분석하고, 환자 그룹 간 열지도 패턴의 차이를 탐구하여 CNN과 CAM 조합의 최적 선택을 기반으로 한 연구 결과의 병리학적 관련성을 이해하고, 새로운 열지도 시각화 및 정량화 접근법을 제시
 
-## Materials and methods 
+## 2. Materials and methods 
 
-### Dataset
+### 2.1 Dataset
 - conventional MRI scans acquired initially for a clinical study aimed at developing quantitative measures of neuroprotection and repair in MS
 
 - 19 MS patients (10 RRMS, 9 SPMS), and 19 age- and sex-matched controls
@@ -95,7 +95,7 @@ CNN의 임의의 계층을 아키텍처 수정 없이 해석할 수 있어 flexi
 - signal intensity normalization [0,1]
 * 컴퓨팅의 효율성을 위해 뇌 조직이 눈에 보이지 않는 스캔 이미지의 최상층과 최하층은 제외함
 
-### CNN classification
+### 2.2 CNN classification
 위 연구는 ImageNet 데이터셋으로 사전학습시킨 CNN을 사용한 전이학습을 활용
 
 - 전이학습의 이점
@@ -134,7 +134,7 @@ callback을 구현하여 최적의 모델을 선택, 저장한 뒤 early stoppin
 
 연구의 효율성을 위해 축 방향 이미지만 사용
 
-### Heatmap generation
+### 2.3 Heatmap generation
 
 > CAM
 
@@ -185,7 +185,7 @@ Grad-CAM++의 heatmap은 아래와 같음
 
 ![image](https://github.com/user-attachments/assets/1646a023-be11-49a0-ad4e-db1cbf7bcba7)
 
-### Outcome evaluation and statistics
+### 2.4. Outcome evaluation and statistics
 
 - CNN models used for image classification
 
@@ -213,7 +213,7 @@ p < 0.05를 유의수준으로 설정한 후, adjsuted p-value을 사용하여 B
 
 - 귀무가설을 기각 할 확률 = 각 검정이 유의하지 않을 확률 → 1−0.05=0.95
 - 20개의 독립적인 검정에서 모두 유의하지 않을 확률은 0.95^20≈0.358
-- 따라서, 적어도 하나의 검정에서 유의한 결과가 나올 확률은 1−0.358≈0.642, 즉 약 64.2%입니다.
+- 따라서, 적어도 하나의 검정에서 유의한 결과가 나올 확률은 1−0.358≈0.642, 즉 약 64.2%
     
 a' = a/m
 
@@ -223,3 +223,102 @@ a' = a/m
 
 ## 3. Results
 
+### 3.1. MRI characteristics
+- 15,390 brain MR images, making 5130 slices of image triplets (3 images per slice from T1, T2, and FLAIR)
+
+![image](https://github.com/user-attachments/assets/814d028b-ff0d-48eb-9281-48847e1c9bcc)
+
+- RRMS와 SPMS 환자의 뇌 MRI에서는 병변이 관찰되었고, 대조군에서는 눈에 띄는 이상점이 없었음
+- 이러한 특징을 바탕으로 CNN 학습
+
+
+
+### 3.2. CNN performance and heatmap quality 
+
+ImageNet으로 훈련시키고 GAP layer를 추가한 VGG19 모델이 가장 낮은 validation loss와 가장 높은 test accuracy를 보임
+
+![image](https://github.com/user-attachments/assets/89db8499-1520-427e-b62e-d484e2941e2e)
+
+ResNet50 with FC (A) and GAP (B) layers, VGG16 and VGG19 with GAP (C-D), and VGG19 with FC layers with (E) and without (F) ImageNet weights. 
+--------------------------
+Grad-CAM을 사용하여 생성된 히트맵들을 보면 ResNet50을 사용한 모델들은 input의 변화에 관계없이 동일한 영역을 highlight
+-> worst performance
+
+VGG16,VGG19 model 는 일관되게 input에 따라 뇌의 주요 부위를 highlight
+A) ResNet50 with GAP
+
+B) ResNet50 with FC layers
+
+C) VGG16 with GAP
+
+D) VGG19 with GAP
+
+E) VGG19 with FC layers and ImageNet weights
+
+F) VGG19 with FC layers without ImageNet weights.
+
+### 3.3. Differences between CAM, Grad-CAM, and Grad-CAM++ based on top-performing CNNs
+
+이미지 분류 task에서 VGG19와 VGG16 CNN에 GAP layer를 추가하고 IamgeNet weight를 적용한 모델이 가장 우수한 성능을 보임
+
+CAM, Grad-CAM, Grad-CAM++ 세 가지 방법으로 생성된 히트맵들의 전체적인 패턴은 유사하게 나타났으나 히트맵이 특정 영역을 얼마나 잘 localization 하는지에 있어 차이가 있음
+
+Grad-CAM으로 생성한 히트맵이 거의 모든 피험자에 대해 분류에 중요한 뇌 부위를 highlight 함
+
+Grad-CAM이 CAM과 Grad-CAM++에 비해 전반적으로 뇌 영역을 잘 강조
+
+Grad-CAM++는 background suppressing과 RRMS 환자에 대한 region localizing ability 측면에서 Grad-CAM보다 우수한 성능을 보이지만, 일반적으로 더 넓은 영역을 강조하는 경향이 있음
+
+![image](https://github.com/user-attachments/assets/9927ff9b-c518-4dba-b7dc-c7382170e91b)
+
+CAM (A, D), Grad-CAM (B, E), and Grad-CAM++ (C, F)
+
+VGG16 with GAP (A-C) 
+
+VGG19 with GAP (D-F)
+
+### 3.4. Heatmap differences between subject groups
+
+VGG16과 VGG19 모델 모두에서 SPMS 환자는 주로 전두엽과 측두/두정엽이 강조되었고, RRMS 환자는 전두엽과 후두엽이 강조
+
+대조군에서는 중간 뇌 영역이 주로 강조
+
+정량 분석 결과 
+SPMS 환자의 히트맵에서 95번째 백분위수 값의 평균이 RRMS 환자보다 유의미하게 높았으며, 이는 SPMS 환자에서 모델이 특정 뇌 영역을 더 강하게 강조했음을 의미
+
+p < 0.01로 이 차이 역시 통계적으로 유의미했음
+
+![image](https://github.com/user-attachments/assets/69c7b3fe-449c-4dce-8adb-b65e2af9a63a)
+
+위 사진은 3D 볼륨 렌더링 기술을 사용하여 가장 중요한 뇌 영역이 뇌의 어디에 위치해 있는지를 시각화
+-> 전두엽, 두정/측두엽, 후두엽에 집중 (직접 관찰한 결과와 일치)
+
+### 3.5. Analysis error interpretation
+
+VGG16 모델과 GAP 레이어를 사용한 분석에 따르면, SPMS 환자의 특정 MRI 슬라이스에서 SPMS 대신 RRMS 클래스에 속할 확률이 높았으며, 후두엽/하부 뇌 영역이 강조됨.
+
+RRMS 환자의 경우 특정 MRI 슬라이스 인덱스에서 대조군 클래스에 속할 확률이 높았으며, 뇌의 중간 영역이 강조
+
+-> 각 그룹의 특징과 일치
+### 4. Discussion
+
+MS 환자의 뇌 MRI scan 이미지를 사용하여 CNN모델의 이미지 분류 성능을 알아보기 위해 3가지 CAM에서의 능력을 평가
+
+GAP(Global Average Pooling) 레이어와 ImageNet 가중치를 사용한 VGG19와 VGG16 CNN -> best performance
+
+Grad-Cam -> 뇌 영역 localization(?)
+Grad-CAM++ -> RRMS(재발-완화형 다발성 경화증) 히트맵을 지역화 탁월
+
+분류 CNN의 경우 네트워크가 깊어질수록 파라미터 수가 증가하고 특징 맵의 크기는 지속적으로 감소하는데, 학습과정이 복잡해짐에 따라 모델을 해석하는게 힘들어짐
+
+input image와 클래스를 설명할 때 학습되는 특징들과 output 클래스를 연결시키는 것이 모델 해석의 핵심
+
+CAM기반 해석 방법은 모델과 완전히 호환된다는 점에서 unique하지만, 기본적인 CAM은 CNN architecture를 수정하고 재학습해야한다는 한계가 있음
+
+Grad-CAM은 이러한 문제를 해결하여 flexible함
+
+### 5. Conclusions
+
+Grad-CAM이 히트맵 패턴을 지역화하는 데 있어 Grad-CAM++ 및 CAM보다 더 경쟁력 있는 방법이나, 특정 경우에 Grad-CAM++이 CAM보다 더 우수할 수 있음
+
+Grad-CAM과 최상의 VGG 모델을 기반으로, 전두엽, 측두엽, 두정엽 부위가 RRMS와 SPMS를 구분하는 데 활용될 수 있으며 3D 볼륨 렌더링과 정량 분석 전략을 결합하면 Grad-CAM의 활용도를 더욱 높일 수 있음
