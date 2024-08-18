@@ -35,3 +35,5 @@ LLaMA-2 언어 모델을 활용하여 대형 언어 모델(LLMs)의 아키텍처
 
 ![image](https://github.com/user-attachments/assets/7e7f51f3-9448-4bcd-9fd0-460c51711857)
 
+### MiniGPT-Med의 차별성
+1. X-ray, CT scan, MRI를 아우르는 모델임. 질병 탐지, 의료 보고서 생성 등 다양한 task 수행
