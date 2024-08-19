@@ -37,3 +37,149 @@ LLaMA-2 언어 모델을 활용하여 대형 언어 모델(LLMs)의 아키텍처
 
 ### MiniGPT-Med의 차별성
 1. X-ray, CT scan, MRI를 아우르는 모델임. 질병 탐지, 의료 보고서 생성 등 다양한 task 수행
+
+## 2. Background
+### Visual Data with Large Language Models
+
+1. LLaVa
+
+-다양한 multimodal instruction을 통해 LLM이 시각컨텐츠를 잘 이해하는 것을 목표로 디자인
+
+2. Flamingo 
+
+-최소한의 데이터로 새로운 작업에 적응하는 능력
+(text+visual)
+3. MinGPT-v2
+
+-단일 모델 프레임워크 내에서 향상된 멀티모달 기능
+- 시각적 토큰(?)을 LLM과 결합시키는 특수한 아키텍쳐를 통해 달성
+
+### Integration of Vision Language Models for Enhanced Medical Diagnostics
+
+> LLaVa-Med, Med-BERT
+
+전자 건강 기록(EHR)을 구조화하여 활용 -> 질병 예측
+
+> Med-Flamingo, MedVis, MedMCQA
+
+few-shot learning, visual interpretation, domain-specific question-answering in medical AI
+
+- LLaVA-Med and Med-Flaming
+
+multimodal conversational AI and few-shot learning in medical contexts, utilizing large-scale datasets and showcasing proficiency in visual question answering.
+
+> BioVil, BioBERT, BioGPT
+
+domain-specific language model pretraining
+
+> specialized models for radiology applications: MedKLIP, XrayGPT, BERTHop
+
+- MedKLIP 
+
+innovates by integrating medical knowledge into vision-language pre-training for improved disease classification. 
+
+- XrayGPT 
+
+integrated a medical visual encoder with a large language model to combine visual and textual analysis to generate precise summaries from radiological data
+
+- BERTHop 
+
+diagnostic performance with smaller datasets on chest X-rays.
+
+## 3. Method
+
+### 3.1 Model architecture
+
+composed of three key components: a visual backbone(encoder), a linear projection layer, and an extensive language model
+
+![image](https://github.com/user-attachments/assets/fa775cee-957e-4d29-b86d-9ad3af66fb10)
+
+single medical image -------pre-trained vision encoder------> visual semantic features------> single visual token -----> map into LLM's space
+
+> vision encoder
+
+EVA as primary backbone of model
+
+- EVA
+
+high-performing vision encoder
+
+effective when applied to radiological data due to its ability to handle complex image structures and variations
+
+visual backbone remains frozen during the training (모든 가중치 고정), resolution 448×448
+
+> LLM
+
+LLaMA2-chat
+
+> Vision Language Alignment
+
+enhance efficiency by concatenating visual tokens from the vision encoder, 
+beneficial for processing high-resolution medical images. 
+
+merging four adjacent visual tokens into a single embedding, which is then mapped into the language model’s feature space via a linear projection layer.
+
+### 3.2 Prompt Template
+
+다양한 vision-language task를 수행하다 보면 hallucination이나 confusion이 발생할 수 있음
+
+-> 이러한 multi-task environment에서의 ambiguity를 해결하기위해 "task-specific token"을 추가함.
+
+![image](https://github.com/user-attachments/assets/1239cd48-2779-4b5e-a890-32c268188df9)
+
+### 3.3 Region grounding representation
+
+![image](https://github.com/user-attachments/assets/79337deb-5cc4-4613-92a9-5eded21fefd5)
+
+textual representation for bounding boxes
+
+->  integrate spatial locations into the text fed into the language model
+
+##4. Experiments
+
+aimed to evaluate the efficacy of MiniGPT-Med with a focus on its ability to accurately analyze and describe complex medical imaging data for applications
+
+### 4.1 Dataset Setup
+
+> MIMIC(for the task of report generation)
+
+preprocessed MIMIC dataset from XrayGPT ,which includes 114,539 de-identified chest X-ray images in JPG format
+
+171,085 images and reports for training, while 43,454 images and reports for testing. 
+
+> NLST(for the detection task)
+
+- 7,625개의 주석 처리된 저선량 CT 스캔 이미지
+- 폐암 결절 위치 표시를 위해 상세하게 주석처리 되어있음
+
+> SLAKE(for training the grounding and VQA tasks)
+
+579 radiology images delineating various body organs, coupled with 3,543 diverse sets of question-answer pairs used for training.
+
+> RSNA(for evaluating pneumonia detection task) 
+
+1,218 patients who had at least one or more pneumonia conditions
+
+zero-shot evaluation on this dataset for the disease detection task.
+
+- zero-shot evaluation
+
+학습된 적이 없는 새로운 이미지나 텍스트 유형에 대한 질문에 답할 수 있는지 평가
+-> 일반화 능력을 평가하는 역할
+
+> RadVQA
+
+315 radiology images evenly spread across the head, chest, and abdomen, each paired with multiple questions and results in 2,248 question-answer pairs.
+
+11 categories of questions:
+abnormality, attribute, modality(X-ray,CT,MRI 등 사진의 종류), organ system, color, counting, presence of objects or conditions, size, plane, and positional reasoning.
+
+### 4.2 Training Details 
+
+finetune the linear projection layer and use LoRA (Low-Rank Adaptation) to finetune the LLaMA-2  large language model.
+
+cross-entropy loss function, using AdamW optimizer
+
+124,276 medical images with 448x448 pixels
+
+training duration 22 hours
