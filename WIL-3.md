@@ -117,7 +117,7 @@ LLaMA2-chat
 enhance efficiency by concatenating visual tokens from the vision encoder, 
 beneficial for processing high-resolution medical images. 
 
-merging four adjacent visual tokens into a single embedding, which is then mapped into the language model’s feature space via a linear projection layer.
+인접한 4개의 시각 토큰이 하나의 임베딩으로 병합되고, 선형 투영층에 의해 언어 모델의 feature space로 맵핑됨
 
 ### 3.2 Prompt Template
 
@@ -183,3 +183,160 @@ cross-entropy loss function, using AdamW optimizer
 124,276 medical images with 448x448 pixels
 
 training duration 22 hours
+
+### 4.3 Baseline models 
+
+- 평가 요소
+
+medical report generation
+
+disease detection
+
+medical visual question answering (VQA)
+
+- 비교 대상
+
+1. specialized models(*grounding task나 non-grounding task 둘 중 하나만 가능)
+
+*grounding task란 언어적 표현(문장 등)이 영상이나 사진과 같은 다른 종류의 데이터의 내용을 잘 반영하고 있는지를 판단하는 과정
+
+2. generalized models(grounding, non-grounding task를 포함한 다양한 task 수행)
+
+> medical report generation
+
+(spcialized)
+- Med-Flamingo
+- LLaVAMed
+- XrayGPT
+- CheXagent
+
+(generalized)
+- MiniGPT-v2
+- Qwen_VL
+
+> disease detection
+
+(specialized)
+
+- BioVil
+- MedKLIP
+- GLoRIA
+
+(generalized)
+
+- MiniGPT-v2
+- Qwen_VL
+
+> medical visual question answering (VQA)
+
+(specialized)
+
+- MedVINT
+- OpenFlamingo
+- Med-Flamingo
+
+(generalized)
+
+- MiniGPT-v2
+- Qwen_VL
+
+
+![image](https://github.com/user-attachments/assets/5df87d76-ffbc-4601-8a1f-f16a4bbb2112)
+
+<task-specific instruction format>
+
+### 4.4 Evaluation Metrics
+
+
+1. BERT Similarity
+
+이미지를 보고 모델이 생성해낸 descripton과 전문가가 작성한 설명의 유사도를 계산
+
+2. CheXbert Similarity
+
+전문 medical report의 기준을 재현하는 정확도를 평가
+
+3. Intersection over Union(IOU)
+
+비정상과 같은 특정한 feature localize하고 identify하는 것에 있어서 모델의 precision을 정량적으로 측정
+
+### 4.5 Medical Report Generation
+
+![image](https://github.com/user-attachments/assets/778ed41b-e68d-4716-8cde-db68ab4285ee)
+
+generalist model들은 물론 specialist model들보다 월등한 성능을 보임.
+
+### 4.6 Disease Detection
+
+![image](https://github.com/user-attachments/assets/1d6ef280-7309-4477-a81a-38b3467c98cd)
+
+generalist model들보다 월등히 뛰어나고, specialist model들에 견주어보아도 크게 뒤쳐지지 않음
+
+
+### 4.7 Medical Visual Question Answering
+
+![image](https://github.com/user-attachments/assets/5237dc4a-add9-49c4-aba5-3325e1798677)
+
+MedVin을 제외한 모델들보다 뛰어난 성능을 보임
+
+### 4.8 Radiology Expert Evaluation
+
+두 명의 senior radiologist가 모델의 robustness, granularity, accuracy를 평가하기 위해 50개의 랜덤한 샘플을 사용
+
+Q1: how closely does the generated report align with your expert judgment? 
+
+Q2: How detailed is the medical content of the generated report? 
+
+Q3: How accurate is the generated report in diagnosing pathologies?
+
+![image](https://github.com/user-attachments/assets/43117e43-5f3a-4722-96a5-b34bca97c550)
+
+모델이 만들어낸 medical report 중 76%를 high quality로 평가
+
+전문적인 기준에 부합할 뿐만 아니라 높은 수준의 detail과 정확도를 보임
+
+### 4.9 Qualitative Evaluation
+
+![image](https://github.com/user-attachments/assets/5a800fd3-cb4d-4a8c-9623-f6e930a4fa3c)
+
+이미지 데이터를 보고 자세한 medical report를 생성할 수 있음을 확인
+
+![image](https://github.com/user-attachments/assets/bcf73c81-f7ae-4d96-983f-03e628ba22ee)
+
+비정상적인 부분을 식별하여 box를 그릴 수 있음을 확인
+
+![image](https://github.com/user-attachments/assets/9d2d5931-ebe4-413e-b847-68b28d032bbe)
+
+생성된 단어와 object를 연결시킬 수 있는 grounding skill 보유
+
+![image](https://github.com/user-attachments/assets/5d8e914d-7631-484e-bd83-fdc2166eba2e)
+
+사용자가 언급한 특정한 부분을 정밀하게 골라내어 설명
+
+![image](https://github.com/user-attachments/assets/56eab3b7-7fe5-4246-bdec-94b92c075a0a)
+
+특정 부위에 대한 자세한 설명 가능
+
+![image](https://github.com/user-attachments/assets/970cca08-2974-491f-a72b-4abcc925805d)
+
+visual question-answering (VQA) functionality
+
+### 5. Limitation
+
+양질의 다양한 데이터셋의 부재로 인해 특정 종류의 질병에만 국한된다는 한계 존재
+
+hallucination이라고 불리우는 현상으로 가끔 부정확한 medical report를 제공할 때가 있음
+
+신체 내부에 설치된 의료기기와 abnormality를 잘 구별하지 못함
+
+![image](https://github.com/user-attachments/assets/02c1f7eb-c674-4a83-943b-27b7d4903283)
+
+### 6 Conclusions
+
+MiniGPT-Med는 radiology diagnosis에 특화된 멀티모달 AI로, 다양한 vision-language task를 수행할 수 있음
+
+해당 모델은 grounding, non-grounding task에 있어서 baseline model보다 뛰어난 성능을 보임
+
+모델이 생성해낸 76%의 report가 방사선 학자로부터 high quality라는 평가를 받음
+
+향후 더 다양한 데이터셋 학습과 해석능력의 개선으로 실제 헬스케어 산업에서 효과적이고 안전하게 사용할 수 있도록 할 계획
