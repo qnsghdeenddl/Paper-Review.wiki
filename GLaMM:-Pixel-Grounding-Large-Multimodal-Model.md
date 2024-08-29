@@ -14,7 +14,7 @@ Large Language Model이 visual domain까지 뻗어나가 Large Multimodal Model(
 
 textual과 visual prompt 모두에 유연하게 대응할 수 있다는 장점도 있음
 
-아직 visually Grounded Conversation Generation(GCG)의 세팅에 대한 기준이 되는 benchmark가 존재 하지 않아 포괄적으로 평가할 수ㅜ있는 프로토콜을 제시
+아직 visually Grounded Conversation Generation(GCG)의 세팅에 대한 기준이 되는 benchmark가 존재 하지 않아 포괄적으로 평가할 수 있는 프로토콜을 제시
 
 -> requires densely grounded concepts in natural scenes at
 a large-scale.
@@ -69,3 +69,28 @@ labeling 하는 수고를 덜기 위해 자동화된 라벨링 시스템을 도�
 densely annotated dataset.
 
 # 2. Related Work 
+
+# 3. Method
+
+## 3.1 GLaMM Architecture
+
+## 3.2. Grounded Conversation Generation (GCG)
+
+# 4. Data Annotation Pipeline
+
+## 4.1. Object Localization and Attributes (Level-1)
+
+##  4.2. Relationships and Landmarks (Level-2)
+
+## 4.3. Scene Graph and Dense Captioning (Level-3)
+
+## 4.4. Extra Contextual Insights (Level-4)
+
+## 4.5. Building GranDf for GCG
+
+## 5. Experiments
+
+## 6. Conclusion
+
+
+
