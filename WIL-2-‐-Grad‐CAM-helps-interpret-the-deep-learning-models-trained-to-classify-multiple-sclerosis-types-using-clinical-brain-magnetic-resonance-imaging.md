@@ -1,5 +1,4 @@
-# Grad-CAM helps interpret the deep learning models trained to classify
-multiple sclerosis types using clinical brain magnetic resonance imaging 
+# Grad-CAM helps interpret the deep learning models trained to classify multiple sclerosis types using clinical brain magnetic resonance imaging 
 
 ## 0. Abstract
 - CNN의 일반화된 해석을 위해 논문에서 제시하고 있는 3가지 방법론: : class activation mapping (CAM), gradient (Grad)-CAM, and Grad-CAM++
