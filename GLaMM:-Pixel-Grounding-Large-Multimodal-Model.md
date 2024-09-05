@@ -176,27 +176,118 @@ GCG의 목표는 특정문구가 그에 대응되는 segmentation mask에 직접
 
 위의 그림을 예로 들면 사진 속 남성이 <A man>과 대응되어 같은 색으로 붉게 색칠되게 하는 것 
 
-> GCG Output Representation
-
-
-
 > Evaluation Criteria
+
+GCG 평가 기준은 네 가지 주요 측면을 중심으로 구성됨
+
+1. 생성된 밀집 캡션의 품질 (generated dense caption quality)
+2. 문구와 마스크의 일치 정확도 (mask-to-phrase correspondence accuracy)
+3. 생성된 마스크의 품질 (generated mask quality)
+4. 특정 영역에 대한 그라운딩 능력 (region-specific grounding ability)
 
 # 4. Data Annotation Pipeline
 
 ## 4.1. Object Localization and Attributes (Level-1)
 
+Level-1에서는 이미지 내에서 객체를 정확하게 식별하는 작업이 핵심
+이를 위해 여러 최신 객체 감지 모델을 사용해 이미지에서 바운딩 박스를 식별하는데, 각 모델의 예측 결과에서 중복되는 객체는 *NMS 기법을 통해 제거하고, 최소한 두 개 이상의 감지 모델에서 감지된 객체만 유지
+
+필터링된 객체에 대해 속성을 생성하고, 깊이 정보를 추가하여 장면 내 각 객체의 상대적인 위치를 설명
+
+*NMS란 객체 탐지 모델을 만들 때 객체들의 class를 알려주지않고 모델이 객체를 탐지하도록 학습시키는 것
+
+이미지 내에 모든 사물을 탐지해서 bounding box등을 만들고 싶을 때 사용
+
+관련 링크 : https://www.quora.com/What-does-%E2%80%9Cclass-agnostic%E2%80%9D-in-most-of-the-object-detection-papers-mean
+
 ##  4.2. Relationships and Landmarks (Level-2)
+
+Level-2에서는 장면 전체에 대한 짧은 텍스트 설명을 여러 개 생성
+
+이 설명에서 추출된 문구들은 Level-1에서 식별된 특정 객체와 연결되며, 이로 인해 객체들 간의 관계가 정의됨
+
+이러한 관계는 여러 객체 간 상호작용을 설명하거나 각 객체의 장면 내 역할을 결정하고 각 장면은 기본 카테고리와 세부 카테고리로 나뉘어 정리됨.
 
 ## 4.3. Scene Graph and Dense Captioning (Level-3)
 
+Level-3에서는 Level-1의 객체 속성 및 레이블과 Level-2의 관계 및 문구를 결합해  hierarchical scene graph를 구축함. 이 구조화된 데이터는 LLM에 쿼리로 사용돼 dense caption을 생성하는 데 활용됨
+
+추가적인 맥락을 제공하기 위해 depth value와 bounding box 좌표를 사용해 각 객체를 장면 내 공간 레이어(immediate
+foreground, foreground, midground,background)에 할당
+
+![image](https://github.com/user-attachments/assets/095a79a3-00f0-4c03-8f27-c8c29c4d30cd)
+
+scene graph에는 짧은 장면 수준의 캡션이 추가돼 모델의 맥락적 이해를 높임
+
 ## 4.4. Extra Contextual Insights (Level-4)
+
+Level-4는 Level-3의 씬 그래프를 기반으로 더 깊이 있는 시각적 이해를 제공
+
+여기에는 랜드마크의 역사적 배경, 상호작용을 위한 가이드라인, 심지어 미래 사건에 대한 예측 요소까지 포함
+
+이를 위해 LLM에 맥락적인 예시를 제공해 더 많은 확장된 정보를 추출함.
+
 
 ## 4.5. Building GranDf for GCG
 
+GLaMM 모델의 GCG(Grounded Conversation Generation) 작업을 위한 성능을 최적화하려면 대규모 주석 데이터셋이 필요함
+
+이를 위해 논문에서는 자동화된 파이프라인을 활용하여 대규모 GranD(Grounding-anything Dataset)를 구축
+
+GranD는 7.5백만 개의 고유 개념이 포함된 810백만 개의 영역을 갖고 있으며, 각 영역은 세분화 마스크로 연결됨
+
+자동화된 파이프라인은 SAM 이미지를 기반으로 다단계 주석을 추가하여, 주석 품질을 높이는 데 기여
+
+이 외에도 기존 오픈소스 데이터셋(예: Flickr-30K, RefCOCOg, PSG)을 활용하여 GranDf라는 고품질 데이터셋을 추가로 생성
+
+GCG 작업을 위한 파인튜닝에 사용되며, GPT-4를 사용한 in-context learning을 통해 생성
+
+![image](https://github.com/user-attachments/assets/b2c16fa5-ea3c-4114-9197-a2d76785b88e)
+
+
 ## 5. Experiments
+
+1. Grounded Conversation Generation (GCG)
+
+GCG는 이미지를 보고 텍스트와 이미지가 밀접하게 연결된 응답을 생성하는 작업
+
+GLaMM은 GranD 데이터셋에서 먼저 사전 학습을 하고, GranDf 데이터셋에서 파인튜닝을 거침
+
+그 결과, BuboGPT와 Kosmos-2 같은 모델보다 더 나은 성능을 보여주었는데 모델이 이미지와 관련된 segmentation mask을 포함한 응답을 얼마나 잘 생성하는지를 평가
+
+2. Referring Expression Segmentation:
+
+Referring Expression Segmentation은 사용자가 이미지에서 특정 표현(예: "빨간 옷 입은 남자")을 지정하면, 모델이 그 표현에 맞는 segmentation mask를 생성하는 작업
+
+이 작업에서 GLaMM은 LISA와 같은 기존 모델보다 더 나은 결과를 기록했으며, refCOCO 및 관련 테스트 셋에서도 높은 성능을 임
+
+3. Region-Level Captioning:
+이 작업은 사용자가 지정한 이미지의 특정 영역에 대해 텍스트 설명을 생성하는 작업
+
+예를 들어, 사용자가 "이 부분을 자세히 설명해줘"라고 하면, <bbox> 토큰이 해당 영역을 가리키게 되고, 모델이 그 부분에 대한 설명을 제공하는 방식
+
+![image](https://github.com/user-attachments/assets/8c677d34-4c99-4751-a1cd-bf0ef5297907)
+
+GLaMM은 Visual Genome과 refCOCOg 데이터셋에서 평가되었고, METEOR와 CIDEr 같은 지표로 성능 측정
+
+GLaMM은 다른 모델들보다 우수한 성능을 보여주었고, zero-shot 학습(사전 학습 없이 바로 적용하는 능력)에서도 강점을 보임
+
+4. Image-Level Captioning:
+
+이 작업은 이미지 전체에 대한 설명을 제공하는 작업임
+
+예를 들어, 사용자가 "이 이미지에 대해 자세히 설명해줘"라고 질문하면, GLaMM은 이미지의 내용을 텍스트로 설명
+
+![image](https://github.com/user-attachments/assets/704e5e28-386a-4c26-96d8-2fe66cc2630e)
+
+GLaMM은 Flickr30k와 NoCap 같은 데이터셋에서 zero-shot 성능을 평가했으며, 최신 이미지 캡셔닝 모델들보다 좋은 성과를 냄
+
+이는 GLaMM이 사전 학습을 통해 이미지와 텍스트 간의 관계를 잘 이해하고 있음을 보여줌
 
 ## 6. Conclusion
 
+GLaMM은 객체 분할 마스크와 자연어 응답을 결합하여 멀티모달 상호작용을 가능하게 하는 최초의 모델로, 시각적으로 그라운딩된 대화를 위한 표준화된 벤치마크가 부족함을 인식하고 이를 해결하기 위해 Grounded Conversation Generation(GCG)이라는 새로운 task를 도입
 
+대규모 GranD 데이터셋을 구축하고, GCG task에 특화된 고품질의 GranDf 데이터셋을 추가로 생성하여 모델의 성능을 향상시키는데 성공함
 
+GLaMM은 GCG 외에도 영역 및 이미지 캡셔닝, Referring Segmentation,  vision-language conversations 등 다양한 task에서 뛰어난 성과를 보여, 멀티모달 작업에서 강력한 성능을 입증함.
