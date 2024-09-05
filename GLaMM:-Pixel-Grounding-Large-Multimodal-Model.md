@@ -70,11 +70,117 @@ densely annotated dataset.
 
 # 2. Related Work 
 
+BLIP-2, LLaVA, InstructBLIP 등의 LLM은 이미지와 텍스트의 feature을 연결시키는 작업을 수행한뒤 명령어를 학습하는 방식으로 작동하는데, 이러한 접근 방식은 이미지의 구체적인 특정 영역에 대한 이해도가 떨어진다는 한계가 있음
+
+Kosmos-2, Shikra 등의 최근 모델들은 이미지의 특정 영역에 대한 대화가 가능하게 하는 것을 목표로 함
+
+위 모델들은 이미지를와 함께 위치정보와 특정 영역을 표시하는 box를 입력해 해당 영역에 대한 이해를 가능하게 함
+
+- GPT4RoI
+
+spatial box와 *RoI를 이용해 영역과 텍스트를 연결시켜 학습
+
+RoI(Region of Interest): 특정 부분이나 영역을 지정해 그 부분만을 집중적으로 분석하거나 처리하는 기술
+
+ex) 이미지에서 사람을 찾을 때, 사람이 있을 것으로 추정되는 영역을 box로 지정하여 그 부분을 집중적으로 분석
+
+반면 LISA같은 경우엔 vision language moedl이 만들어 낸 이미지에 대한 임베딩을 사용하고, SAM decoder를 통해 이미지를 세분화시키는 mask를 생성해 냄
+
+하지면 역시 특정 영역의 이미지를 이해하지는 못한다는 한계 존재
+
+> LMM을 구분할 수 있는 네 가지 범주
+
+![image](https://github.com/user-attachments/assets/ccf77f7c-0221-4c40-abea-527d186fe3a0)
+
+1. 텍스트 응답에는 뛰어나지만, 이미지의 특정 영역을 이해하는 능력이 부족한 모델
+
+2. 외부 시각 모듈을 사용하여 이미지를 분석하는 모델
+
+3. LMM 자체만으로 이미지를 이해하는 모델
+
+4. 외부 시각 모듈과 LMM을 함께 사용하는 모델
+
+- end-to-end 방식을 사용해 이미지를 주면, 그 이미지 속에서 물체를 찾고, 무엇인지 인식하는 모든 과정은 중간 단계 없이 처음부터 끝까지 한 번에 학습
+
+- GLaMM이 해당 범주에 속함
+
+이미지의 세밀한 부분을 픽셀 단위로 분석하고, 여러 번의 대화를 통해 더 많은 정보를 얻으며, 특정 영역과 전체 이미지를 모두 다룰 수 있는 유연성을 갖춘 모델을 제시
+
 # 3. Method
+
+GLaMM은 object segmentation mask를 자연어와 매끄럽게 연결시켜 visually grounded한 대화가 가능하게 하는 것을 목표로 함
 
 ## 3.1 GLaMM Architecture
 
+GLaMM의 다섯 가지 구성 요소
+
+i) Global Image Encoder
+
+ii) Region Encoder
+
+iii) LLM
+
+iv) Grounding Image Encoder
+
+v) Pixel Decoder
+
+위 요소들이 결합하여 이미지 전체(scene-level), 특정 영역(region-level), 픽셀 단위(pixel-level) grounded text response를 생성
+
+![image](https://github.com/user-attachments/assets/39c2a19c-24cd-46ee-9666-a3fd95776c79)
+
+위 그림에서 Global Image Encoder는 이미지 전체를, Region Encoder는 이미지의 특정 영역을, 그리고 Grounding Image Encoder와 Pixel decoder는 이미지의 세부적인 부분을 이해하고 픽셀 단위로 분석하는 역할을 수행
+
+V-L projection layer에서는 이미지의 특징이 자연어로 변한됨 
+
+즉, 이미지 정보를 텍스트 정보로 연결하는 역할
+
+L-P projection layer에서는 이미지 속 물체를 구분하는 작업에 필요한 텍스트를 받아 픽셀 분석 공간으로 변환
+
+텍스트 정보를 기반으로 이미지 속 특정 영역을 분석
+
+Grounded Conversation Generation (GCG) task
+
+이미지 속의 segmentation mask와 그에 대응되는 특정한 문구를 연결
+
+> Scene-Level Understanding
+
+이미지 전체에 대한 분석을 위해 ViT-H/14 CLIP 모델을 사용하는데, 이 모델은 글로벌 이미지 인코더 역할을 하며 이미지를 feature 벡터로 변환하는 역할을 수행함
+
+이에 따라 Ximg가 해당 모델을 통해 특징 벡터 Ix로 변환됨 
+
+Ix는 V-L projection layer를 f를 통해 언어 공간으로 매핑되고 이 변환된 이미지 정보 f(Ix)와 사용자의 질문이나 명령인 xt가 입력되면 LLM이 이 둘을 결합하여 yt를 생성 
+
+![image](https://github.com/user-attachments/assets/333e2cf7-0279-4f36-942b-ea0fefc5af1c)
+
+> Region-Level Understanding
+
+
+> Pixel-Level Grounding
+
+Grounding Image Encoder를 V, pixel decoder를 P라고 했을 때, SAM(Segment Anything Model) 인코더라는 사전 학습된 모델을 사용하여 V가 이미지 속에서 특정 물체를 구분하고 특징을 추출함
+
+P는 SAM-decoder와 유사한 구조로 설계되었고, 이미지에서 물체를 구분하는 segmentation mask를 생성하는 역할
+
+SEG라는 특별한 토큰을 추가하여 사용자가 특정 물체를 구분하라는 명령을 했을 때 사용됨.
+
+예를 들어, "이미지에서 빨간 옷을 입은 사람을 구분해줘"라는 명령을 입력하면, <SEG> 토큰이 포함된 명령이 모델을 활성화시켜, 이미지 속에서 해당 물체를 구분
+
+텍스트 명령에서 나온 <SEG> 토큰에 대응하는 정보는 L-P 투영 레이어를 통해 디코더의 특징 공간으로 변환
+
+L-P 투영 레이어는 lseg라는 마지막 레이어 임베딩을 받아서 디코더의 특징 공간으로 변환
+
+
 ## 3.2. Grounded Conversation Generation (GCG)
+
+GCG의 목표는 특정문구가 그에 대응되는 segmentation mask에 직접적으로 연결되게 하는 것
+
+위의 그림을 예로 들면 사진 속 남성이 <A man>과 대응되어 같은 색으로 붉게 색칠되게 하는 것 
+
+> GCG Output Representation
+
+
+
+> Evaluation Criteria
 
 # 4. Data Annotation Pipeline
 
