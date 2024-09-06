@@ -61,7 +61,7 @@ minority class에 속하는 이미지를 이용하여 회전, 밝기 조절, 크
 
 데이터 개수를 늘려 모델 학습
 
-> Oversamplig
+> Oversampling
 
 minority class의 이미지를 반복적인 샘플링을 통해 개수를 늘려 클래스 간 균형을 맞추는 방법
 
