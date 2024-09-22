@@ -107,8 +107,11 @@ text span과 그와 연관된 location token를 hyperlink의 형태로 표현
 - Example
 
 "<s> <image> Image Embedding </image> <grounding> <p> It </p><box><loc44><loc863></box> seats next to <p> a campfire </p><box><loc4><loc1007></box> </s>"
+
 <s>는 sequence의 시작을, <s/>는 sequence의 끝을 명시
+
 <p>는 text span의 시작을, <p/>는 text span의 끝을 명시
+
 <grounding>은 해당 이미지와 text span이 ground된다는 것을 명시
 
 ## 3.2 Grounded Multimodal Large Language Models
