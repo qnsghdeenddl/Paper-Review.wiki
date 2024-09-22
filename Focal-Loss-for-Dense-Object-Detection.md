@@ -10,7 +10,7 @@ ex) Selective Search
 
 2. Two algogrithms of Objection Detection
 
-Object Detection은 one-stage dectector와 two-stage detector 두 가지의 알고리즘으로 분류할 수 있음
+Object Detection은 one-stage dectector와 two-stage detector 두 가지의 알고리즘으로 분류할 수 있음!
 
 먼저 one-stage detector는 Localization과 Classification을 동시에 처리하고, 따라서 수행 속도가 빠르다는 장점이 있음(R-CNN 등)
 
