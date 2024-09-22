@@ -84,3 +84,122 @@ ex) ‘a dog’ 라는 명사가 “a dog in a field of flowers”라는 참조 
 
 
 # 3 KOSMOS-2: A Grounded Multimodal Large Language Model
+
+KOSMOS-2는 KOSMOS-1 과 비교했을 때 시각적 정보와 텍스트를 연결하는 grounding과, 이미지 내의 특정 객체를 참조하는 referring 능력이 있음(모델의 구조와 trainging 과정은 KOSMOS-1과 동일)
+
+input은 image, text span(noun phrase나 referring expression으로 구성), bounding boxes
+output은 text
+
+## 3.1 Grounded Input Representations
+
+> Bounding Box
+
+text span과 bounding box과 주어지면 bounding box의 연속적인 좌표를 불연속적인 위치 토큰으로 변환하는 작업을 거침
+
+너비와 높이를 일정한 비율로 나누어 bin을 생성하고 각 bin에 대해 location token을 할당하여 그 토큰이 해당 bin의 좌표를 나타냄
+
+각 bin의 중심 픽셀 좌표를 사용하여 이미지의 bounding box를 결정
+
+> Text Span
+
+text span과 그와 연관된 location token를 hyperlink의 형태로 표현
+
+- Example
+
+"<s> <image> Image Embedding </image> <grounding> <p> It </p><box><loc44><loc863></box> seats next to <p> a campfire </p><box><loc4><loc1007></box> </s>"
+<s>는 sequence의 시작을, <s/>는 sequence의 끝을 명시
+<p>는 text span의 시작을, <p/>는 text span의 끝을 명시
+<grounding>은 해당 이미지와 text span이 ground된다는 것을 명시
+
+## 3.2 Grounded Multimodal Large Language Models
+
+KOSMOS-2는 Transformer-based causal language model
+이미지에 대해서 bounding box와 같은 visual answer와 ground text를 출력
+
+## 3.3 Model Training
+
+- Training Setup
+
+KOSMOS-1과 상당히 유사한 하이퍼파라미터 사용
+
+- Instruction Tuning
+
+vision-language instruction dataset과 language-only instruction dataset를 같이 모델 학습에 사용
+
+GRIT에 있는 expression을 사용해 grounded instruction data를 생
+
+# 4 Evaluation
+
+4가지 평가항목 
+
+1. Multimodal grounding
+
+- phrase grounding
+
+- Referring expression cmoprehesnion
+
+2. Multimodal referring
+
+- Referring expression generation
+
+3. Perception-language tasks
+
+- Image captioning
+
+- Viusal question answering
+
+4. Language tasks
+
+- Language understanding
+
+- Language generation
+
+1,2번 항목은 새롭게 추가된 평가항목, 3,4는 KOSMOS-1 평가항목과 동일
+
+![image](https://github.com/user-attachments/assets/fb8dae46-77b8-40e8-93a7-ab002944e599)
+
+## 4.1 Multimodal Grounding
+
+> Phrase Grounding Task
+
+single caption으로 bounding box 예측
+
+> Referring expression comprehension task
+
+text referring expression에 설명된 객체를 찾음.
+
+### 4.1.1 Phrase Grounding
+
+![image](https://github.com/user-attachments/assets/eed0b641-80fd-4734-8355-fa8cf6716e27)
+
+- zero shot에서 좋은 성능을 보임
+
+### 4.1.2 Referring Expression Comprehension
+
+![image](https://github.com/user-attachments/assets/4124aaff-ede9-4605-ba6d-c2bfa6d165ef)
+
+- 역시 zero shot에서 좋은 성능을 보였으나 비교적 짧은 참조 표현을 사용하는 RefCOCOdhk RefCOCO+ 에서는 조금 낮은 성능을 보임
+
+## 4.2 Multimodal Referring
+
+text description으로 이미지의 객체를 참조하는 기존의 multimodla LLM에 비교했을 때, bounding box를 사용하는 방법이 더 효과적이고 직관적 
+
+### 4.2.1 Evaluation Setup
+
+bounding box의 location token이 주어졌을 때 물체나 이미지의 특정 영역에 대한 text description을 생성하는 task를 수행
+
+### 4.2.2 Results
+
+![image](https://github.com/user-attachments/assets/ccdbaa68-8200-43fb-a97c-bb6a307c2af7)
+
+zero shot에서 우수한 성능을 보임
+
+## 4.3 Perception-Language Tasks
+
+### 4.3.1 Evaluation Setup
+
+### 4.3.2 Results
+
+## 4.4 Language Tasks
+
+## 5 Conclusion
