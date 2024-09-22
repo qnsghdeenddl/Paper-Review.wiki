@@ -106,7 +106,7 @@ text span과 그와 연관된 location token를 hyperlink의 형태로 표현
 
 - Example
 
-"<s> <image> Image Embedding </image> <grounding> <p> It </p><box><loc44><loc863></box> seats next to <p> a campfire </p><box><loc4><loc1007></box> </s>"
+![image](https://github.com/user-attachments/assets/c6efeb35-3f27-47d9-8a54-852121525bc2)
 
 <s>는 sequence의 시작을, <s/>는 sequence의 끝을 명시
 
@@ -199,10 +199,30 @@ zero shot에서 우수한 성능을 보임
 
 ## 4.3 Perception-Language Tasks
 
+zero shot으로 Image Captioning과 Visual Question-Answering 수행
+
 ### 4.3.1 Evaluation Setup
+
+> Image Captioning 
+
+Flickr30k Karpathy split test set을 사용하여 CIDEr metric으로 평가
 
 ### 4.3.2 Results
 
+![image](https://github.com/user-attachments/assets/9d27e3de-4dbd-4cbc-b4a6-27ee39cf3597)
+
+KOSMOS-1과 비교했을 때 CIDEr은 조금 더 향상되었으나, VQA에서는 약간 성능이 떨어짐
+
 ## 4.4 Language Tasks
 
+8가지 language task에 대해서 zero-shot 수행
+
+![image](https://github.com/user-attachments/assets/5762ebf4-483c-4312-b68a-c104b1ba38ca)
+
+기존의 KOSMOS-1과 비슷한 성능을 보임
+
 ## 5 Conclusion
+
+KOSMOS-1에 쓰인 multimodal corpora를 GRIT으로 증강하여 MLLM인 KOSMOS-2를 pretain
+
+이미지의 사물과 영역들을 이해하고 이를 text에 연결시켜 출력할 수 있음
