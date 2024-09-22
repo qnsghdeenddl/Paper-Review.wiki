@@ -18,7 +18,7 @@ KOSMOS-2는 GRIT이라는 데이터셋으로 훈련되었는데, GRIT는 이미�
 
 > Markdown 형식의 refer expression
 
-“[text span](bounding boxes)” 와 같이 Markdwon 형식으로 특정 대상을 지칭함
+“[text span](bounding boxes)” 와 같이 Markdown 형식으로 특정 대상을 지칭함
 
 ![image](https://github.com/user-attachments/assets/6e1a31b3-ee21-4a81-8e38-8ef1f8e644a9)
 
