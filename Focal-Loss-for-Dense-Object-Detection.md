@@ -29,7 +29,40 @@ one-stage detector에 비해 수행 속도는 느리지만 정확도는 더 높�
 
 Focal Loss는 one-stage detector 의 정확도를 개선하기 위해 제안됨
 
-one-stage-detector는 two-stage detector에 비해 학습 중 클래스 불균형 문제가 심각함
+one-stage detector는 two-stage detector에 비해 학습 중 클래스 불균형 문제가 심각함
+
+> one-stage dector에서 클래스 불균형 문제가 발생하는 이유?
+
+one-stage dector는 region proposal 단계가 없기 때문에 이미지의 모든 위치에서 물체가 있을 가능성을 평가하는데, 이 때 일반적으로 이미지의 대부분의 영역이 배경(negative class)이고 물체(positive)가 차지하는 영역은 매우 적음
+
+SSD에서는 학습 시 한 이미지 당 만 개 이상의 background에 대한 박스가 있다고 함
+
+따라서 대부분의 location은 학습을 비효율적으로 만드는 easy negative(dector가 쉽게 background로 분류할 수 있음)라서 각각의 loss값이 작더라도 전체 loss를 계산할 때 easy negative의 비율이 커지는 문제가 발생
+
+따라서 Easy Example의 weight을 줄이고 Hard Negative Example에 대한 학습에 초점을 맞추는 것이 좋은 해결방법이 될 수 있음!
+
+![image](https://github.com/user-attachments/assets/92b1d2ce-63ae-47ca-bd67-92749105b80d)
+
+> Cross Entropy
+
+![image](https://github.com/user-attachments/assets/9523f5ad-9d57-484a-882f-623ab328641b)
+
+> Balanced Entropy
+
+![image](https://github.com/user-attachments/assets/98d3e5c1-0d7f-4d2a-b6c0-2370357e637e)
+
+Cross Entropy의 식에서 background의 가중치를 작게 만드는 방향으로 개선할 수도 있지만, easy/hard example를 구분을 할 수 없으므로 근본적인 문제를 해결할 수 없음
+
+> Focal Loss
+
+![image](https://github.com/user-attachments/assets/59734e42-22bb-4b52-8644-bbbea0c4f179)
+
+위 그래프에서 x값이 낮을 수록 hard case, 높은 수록 easy case
+
+gamma가 0일때는 cross entropy loss와 같고 gamma가 커질수록 easy example에 대한 loss가 줄어듦
+
+따라서 이 방법을 통해 Easy Negative 케이스들에 의해 loss가 누적되어 커지는 문제를 개선할 수 있음
+
 
 
 
