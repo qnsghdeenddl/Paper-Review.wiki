@@ -112,3 +112,29 @@ effective popluation size가 커지면 더 많은 유전적인 변이가 포함�
 이를 검증하기 위해 discovery cohort와 replication cohort에서의 효과 크기를 비교할 수 있는데, 이 때 replication cohort는 discovery cohort와 독립적이어야 하고, 두 코호트의 결과를 비교할 때, 같은 형태의 효과통계량(회귀계수, 오즈비 등)을 사용하고 오차항도 포함을 해야함(특히 다른 소프트웨어를 사용할 때)
 
 ### Genome-wide association meta-analysis
+
+Meta-analysis는 *summary statistics로 수행됨
+*GWAS의 outcome. 모든 SNP과 effect size가 명시되어 있고, 기본적으로 SNP ID,SNP location,genomic build, allele, strand, effect size, standard error, P-value, test statistic, minor allele frequency, sample size에 대한 정보가 적혀있음.
+
+Meta-analysis는 error variance가 모든 코호트에서 일정하다고 가정하는 fixed effect model을 사용하거나, 결과 간의 이질성을 검증하기 위해 random effect model을 사용
+
+여러 코호트에서의 결과를 통합하여 샘플 크기에 따라 weigh를 부여하거나 *inverse variance method를 사용하여 effect size나 effect의 유의성에 대한 더 엄밀한 추정을 할 수 있음. 
+*각 결과의 불확실성을 고려해 더 신뢰할 수 있는 결과에 더 높은 가중치를 부여하는 방법
+
+시퀀싱 데이터로 희귀 변이를 효과적으로 식별할 수 있으나, 표본 크기의 부족(underpowered)으로 개별 표현형에 대한 효과를 검증하기 어렵다. 따라서, *rare variant burden testing을 통해 집합적으로(aggregate) 측정됨
+*유전자 하나 당 존재하는 희귀 대립유전자의 개수를 기반으로 특정 형질과의 유전적 연관성을 평가하는 통계 기법
+
+## Population used in GWAS
+
+### Population used in GWAS
+
+GWAS에 쓰이는 genetic, phenotypic obs.는 보통 집단에서 random하게 추출된 표본들임. 표현형은 키, 혈압, 콜레스테롤과 같은 연속형 데이터이거나, 질병 유무 등의 이진형 데이터임. GWAS design은 보통 case-control(표현형이 나타나는 집단-대조군)로 구성되는데, 실제 해당 case의 frequency랑은 다르게 대조군과의 비율을 어느 정도 맞추어 실험이 진행됨
+
+질병 상태를 모르는 코호트에서 대조군을 사용할 때, 대조군에 질병을 가지고 있는 사람이 있을 수 있지만, 그 질병의 유병률(frequency)이 매우 낮다면 대조군에 환자가 포함이 되어도 결과에 미치는 영향이 거의 없다.
+
+만약 유병률이 충분히 낮다면 대조군을 모집단에서 무작위로 선택하지 않고, sex나 ancestry와 같은 demographic factor를 기준으로 환자군과 매칭할 수 있다.
+
+일반적으로 표본이 모집단에서 무작위로 추출되었다는 걸 가정하지만, *participation bias나 case-control 간의 socio-demographic factor의 불일치가 있을 경우에는 가정이 성립하지 않을 수 있음
+*실험 참여자와 비참여자 간의 차이
+
+### Family-based GWAS
